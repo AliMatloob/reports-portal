@@ -192,7 +192,7 @@
     label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.45rem; }
     .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem; display: block; }
 
-    select, input[type="text"], input[type="file"] {
+    select, input[type="text"], input[type="file"], textarea {
       width: 100%;
       padding: 0.72rem 0.95rem;
       border: 1.5px solid var(--border);
@@ -204,14 +204,12 @@
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    select:focus, input:focus {
+    select:focus, input:focus, textarea:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
-    /* =========================================================
-       القائمة المنسدلة الاحترافية المخصصة (Pro Custom Dropdown)
-       ========================================================= */
+    /* القائمة المنسدلة الاحترافية */
     .pro-dropdown {
       position: relative;
       width: 100%;
@@ -239,9 +237,7 @@
       text-align: left;
     }
 
-    .pro-dd-trigger:hover {
-      border-color: var(--primary);
-    }
+    .pro-dd-trigger:hover { border-color: var(--primary); }
 
     .pro-dropdown.open .pro-dd-trigger,
     .pro-dd-trigger:focus {
@@ -258,10 +254,7 @@
       font-weight: 500;
     }
 
-    .pro-dd-value.placeholder {
-      color: var(--text-muted);
-      font-weight: 400;
-    }
+    .pro-dd-value.placeholder { color: var(--text-muted); font-weight: 400; }
 
     .pro-dd-actions {
       display: flex;
@@ -312,9 +305,7 @@
       animation: ddFadeIn 0.16s ease-out;
     }
 
-    .pro-dropdown.open .pro-dd-menu {
-      display: block;
-    }
+    .pro-dropdown.open .pro-dd-menu { display: block; }
 
     @keyframes ddFadeIn {
       from { opacity: 0; transform: translateY(-6px); }
@@ -367,13 +358,9 @@
       list-style: none;
     }
 
-    /* شريط تمرير أنيق للقائمة */
     .pro-dd-list::-webkit-scrollbar { width: 7px; }
     .pro-dd-list::-webkit-scrollbar-track { background: transparent; }
-    .pro-dd-list::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 99px;
-    }
+    .pro-dd-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
     .pro-dd-list::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
     .pro-dd-item {
@@ -391,9 +378,7 @@
     }
 
     .pro-dd-item:hover,
-    .pro-dd-item.highlighted {
-      background: var(--surface-2);
-    }
+    .pro-dd-item.highlighted { background: var(--surface-2); }
 
     .pro-dd-item.selected {
       background: var(--primary-soft);
@@ -419,10 +404,7 @@
       border-color: var(--primary);
     }
 
-    .pro-dd-text {
-      flex: 1;
-      word-break: break-word;
-    }
+    .pro-dd-text { flex: 1; word-break: break-word; }
 
     .pro-dd-mark {
       background: rgba(250, 204, 21, 0.35);
@@ -448,24 +430,52 @@
       font-size: 0.88rem;
     }
 
-    /* بقية عناصر النموذج */
-    .member-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 0.6rem;
-      align-items: center;
+    /* بطاقة الطالب ومهامه */
+    .member-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      margin-bottom: 0.85rem;
+      transition: border-color 0.2s;
     }
-    .member-row input { flex: 1; }
+    .member-card:focus-within { border-color: var(--primary); }
+
+    .member-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.55rem;
+    }
+    .member-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.15rem 0.65rem;
+      border-radius: 99px;
+    }
+    .member-card input,
+    .member-card textarea {
+      background: var(--surface);
+    }
+    .member-card textarea {
+      margin-top: 0.55rem;
+      min-height: 68px;
+      resize: vertical;
+      font-size: 0.9rem;
+    }
+
     .icon-btn {
       background: var(--danger-soft);
       color: var(--danger);
       border: none;
-      width: 38px; height: 38px;
-      border-radius: 10px;
+      padding: 0.2rem 0.6rem;
+      border-radius: 8px;
       cursor: pointer;
-      font-weight: bold;
-      font-size: 1.1rem;
-      flex-shrink: 0;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
     }
     .add-btn {
       background: var(--primary-soft);
@@ -613,7 +623,7 @@
     <!-- Section 1: Registration -->
     <section id="panelReg" class="card hidden">
       <h3 class="card-title">حجز عنوان التقرير وتكوين المجموعة</h3>
-      <p class="card-sub">بمجرد حجز العنوان يختفي فوراً من القائمة ولا يمكن تكراره أو تكرار أسماء الطلبة.</p>
+      <p class="card-sub">بمجرد حجز العنوان يختفي فوراً من القائمة، ويجب تحديد مهام مستقلة غير مكررة لكل طالب.</p>
 
       <div id="regAlert" class="alert"></div>
 
@@ -625,7 +635,6 @@
 
         <div class="form-group">
           <label id="topicDropdownLabel">اختر عنوان التقرير (باللغة الإنجليزية)</label>
-          <!-- قائمة منسدلة احترافية مخصصة -->
           <div class="pro-dropdown" id="topicDropdown" aria-labelledby="topicDropdownLabel">
             <button type="button" class="pro-dd-trigger" id="topicTrigger" aria-haspopup="listbox" aria-expanded="false">
               <span class="pro-dd-value placeholder" id="topicDisplayValue">-- Select a Report Topic --</span>
@@ -656,10 +665,10 @@
         </div>
 
         <div class="form-group">
-          <label>أسماء طلبة المجموعة (الاسم الثلاثي باللغة العربية حصراً)</label>
+          <label>بيانات طلبة المجموعة ومهام كل طالب في التقرير</label>
           <div id="membersContainer"></div>
           <button type="button" class="add-btn" id="addMemberBtn">+ إضافة طالب آخر (الحد الأقصى 4)</button>
-          <span class="hint">مثال صحيح: محمد علي حسن (ثلاث كلمات عربية فقط بدون أرقام أو رموز أو حروف إنجليزية).</span>
+          <span class="hint">• الاسم: ثلاثي باللغة العربية حصراً (مثال: محمد علي حسن).<br>• المهام: اذكر الجزء أو الدور الذي أنجزه كل طالب بدقة؛ يُمنع تكرار نفس المهام بين طالبين ضمن نفس التقرير.</span>
         </div>
 
         <button type="submit" class="submit-btn" id="regSubmitBtn">تأكيد الحجز والحصول على رمز التسليم</button>
@@ -709,7 +718,7 @@
       const API_URL = "https://script.google.com/macros/s/AKfycbxsvhAaLNZbmae-W9Sxe3BPs7X9asM0bSsR_67WvbshIsp5VDM7XuwK-b9AMY5j-Stbfg/exec";
       const DEFAULT_DEADLINE_MS = new Date('2027-01-05T23:59:59+03:00').getTime();
 
-      // 1. إدارة المظهر (داكن / مضيء) حسب إعدادات الجهاز
+      // 1. إدارة المظهر (داكن / مضيء)
       const rootEl = document.documentElement;
       const themeToggle = document.getElementById('themeToggle');
       const themeIcon = document.getElementById('themeIcon');
@@ -745,7 +754,7 @@
         applyTheme(next);
       });
 
-      // 2. عداد الوقت التنازلي المتزامن مع الخادم
+      // 2. عداد الوقت التنازلي
       let appState = null;
       let serverTimeOffset = 0;
       let timerInterval = null;
@@ -794,13 +803,10 @@
 
       startCountdown(Date.now(), DEFAULT_DEADLINE_MS);
 
-      // 3. الاتصال بالخادم (Google Apps Script Web App)
+      // 3. الاتصال بالخادم
       async function callBackend(action, payload) {
         if (action === 'state') {
-          const res = await fetch(API_URL + '?action=state', {
-            method: 'GET',
-            redirect: 'follow'
-          });
+          const res = await fetch(API_URL + '?action=state', { method: 'GET', redirect: 'follow' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return await res.json();
         } else {
@@ -815,7 +821,7 @@
         }
       }
 
-      // 4. منطق القائمة المنسدلة الاحترافية المخصصة (Pro Dropdown)
+      // 4. القائمة المنسدلة الاحترافية المخصصة
       const topicDropdown = document.getElementById('topicDropdown');
       const topicTrigger = document.getElementById('topicTrigger');
       const topicDisplayValue = document.getElementById('topicDisplayValue');
@@ -856,7 +862,6 @@
         highlightedIndex = -1;
       }
 
-      // بناء نص العنصر مع تمييز حروف البحث بأمان تام ضد XSS
       function buildHighlightedTextNode(text, query) {
         const span = document.createElement('span');
         span.className = 'pro-dd-text';
@@ -1002,76 +1007,100 @@
       });
 
       document.addEventListener('click', e => {
-        if (!topicDropdown.contains(e.target)) {
-          closeDropdown();
-        }
+        if (!topicDropdown.contains(e.target)) closeDropdown();
       });
 
-      // 5. التحقق من الاسم الثلاثي العربي
+      // 5. التحقق من الاسم الثلاثي العربي وتطبيع النصوص
       function isValidArabicTriple(name) {
         const words = String(name || '').trim().split(/\s+/);
         return words.length === 3 && words.every(w => /^[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC]+$/.test(w));
       }
 
-      function normalizeArabic(s) {
+      function normalizeText(s) {
         return String(s || '').normalize('NFKC')
           .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
           .replace(/[إأآ]/g, 'ا')
           .replace(/ى/g, 'ي')
           .replace(/ة/g, 'ه')
-          .replace(/\s+/g, ' ').trim();
+          .replace(/[.,،؛:!?()\-_/\\]/g, ' ')
+          .replace(/\s+/g, ' ').trim().toLowerCase();
       }
 
-      // 6. بناء حقول أسماء الطلبة بأمان (بدون innerHTML لمنع XSS)
+      // 6. بناء بطاقات الطلبة ومهامهم بأمان تام (بدون innerHTML لمنع XSS)
       const membersContainer = document.getElementById('membersContainer');
       const addMemberBtn = document.getElementById('addMemberBtn');
 
-      function addMemberInput(value = '') {
-        const currentCount = membersContainer.querySelectorAll('.member-row').length;
+      const taskPlaceholders = [
+        'مثال: كتابة المقدمة (Introduction) والبحث في المفاهيم الأساسية...',
+        'مثال: إعداد الأمثلة العملية والرسوم التوضيحية (Practical Examples & Diagrams)...',
+        'مثال: تحليل المقارنات والتطبيقات الأمنية (Comparative Analysis & Security)...',
+        'مثال: كتابة الخاتمة وتنسيق التقرير النهائي وتوثيق المصادر (Conclusion & References)...'
+      ];
+
+      function addMemberCard(nameVal = '', tasksVal = '') {
+        const currentCount = membersContainer.querySelectorAll('.member-card').length;
         const max = appState ? appState.maxMembers : 4;
         if (currentCount >= max) return;
 
-        const row = document.createElement('div');
-        row.className = 'member-row';
+        const card = document.createElement('div');
+        card.className = 'member-card';
 
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.placeholder = 'الاسم الثلاثي للطالب ' + (currentCount + 1) + ' (بالعربية فقط)';
-        input.value = value;
-        input.maxLength = 70;
-        input.required = true;
+        const header = document.createElement('div');
+        header.className = 'member-card-header';
 
-        row.appendChild(input);
+        const badge = document.createElement('span');
+        badge.className = 'member-badge';
+        badge.textContent = 'الطالب ' + (currentCount + 1);
+        header.appendChild(badge);
 
         if (currentCount > 0) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'icon-btn';
-          delBtn.textContent = '×';
-          delBtn.title = 'حذف الطالب';
+          delBtn.textContent = 'حذف الطالب ×';
           delBtn.addEventListener('click', () => {
-            row.remove();
-            updateMemberPlaceholders();
+            card.remove();
+            updateMemberCardsLabels();
           });
-          row.appendChild(delBtn);
+          header.appendChild(delBtn);
         }
 
-        membersContainer.appendChild(row);
-        updateMemberPlaceholders();
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'member-name-input';
+        nameInput.placeholder = 'الاسم الثلاثي باللغة العربية فقط (مثال: محمد علي حسن)';
+        nameInput.value = nameVal;
+        nameInput.maxLength = 70;
+        nameInput.required = true;
+
+        const taskInput = document.createElement('textarea');
+        taskInput.className = 'member-task-input';
+        taskInput.placeholder = 'المهام التي قام بها الطالب في التقرير — ' + taskPlaceholders[currentCount % taskPlaceholders.length];
+        taskInput.value = tasksVal;
+        taskInput.maxLength = 350;
+        taskInput.required = true;
+
+        card.appendChild(header);
+        card.appendChild(nameInput);
+        card.appendChild(taskInput);
+
+        membersContainer.appendChild(card);
+        updateMemberCardsLabels();
       }
 
-      function updateMemberPlaceholders() {
-        const rows = membersContainer.querySelectorAll('.member-row');
+      function updateMemberCardsLabels() {
+        const cards = membersContainer.querySelectorAll('.member-card');
         const max = appState ? appState.maxMembers : 4;
-        rows.forEach((r, idx) => {
-          const inp = r.querySelector('input');
-          inp.placeholder = 'الاسم الثلاثي للطالب ' + (idx + 1) + ' (بالعربية فقط)';
+        cards.forEach((c, idx) => {
+          c.querySelector('.member-badge').textContent = 'الطالب ' + (idx + 1);
+          c.querySelector('.member-task-input').placeholder =
+            'المهام التي قام بها الطالب في التقرير — ' + taskPlaceholders[idx % taskPlaceholders.length];
         });
-        addMemberBtn.style.display = rows.length >= max ? 'none' : 'inline-block';
+        addMemberBtn.style.display = cards.length >= max ? 'none' : 'inline-block';
       }
 
-      addMemberBtn.addEventListener('click', () => addMemberInput());
-      addMemberInput();
+      addMemberBtn.addEventListener('click', () => addMemberCard());
+      addMemberCard();
 
       // 7. تعبئة البيانات من الخادم
       function populateState(state) {
@@ -1091,7 +1120,6 @@
         document.getElementById('statGroups').textContent =
           state.availableGroups.length;
 
-        // إذا كان العنوان المختار سابقاً قد حُجز للتو، نُفرغ الاختيار
         if (selectedTopic && !state.availableTopics.includes(selectedTopic)) {
           setSelectedTopic('');
         } else {
@@ -1191,7 +1219,7 @@
         el.textContent = msg;
       }
 
-      // 9. إرسال نموذج الحجز
+      // 9. إرسال نموذج الحجز والتحقق من عدم تكرار الأسماء والمهام
       document.getElementById('regForm').addEventListener('submit', e => {
         e.preventDefault();
         const alertEl = document.getElementById('regAlert');
@@ -1199,29 +1227,42 @@
 
         const group = document.getElementById('groupSelect').value;
         const topic = selectedTopic;
-        const inputs = Array.from(membersContainer.querySelectorAll('input'));
-        const names = inputs.map(i => i.value.trim()).filter(Boolean);
+        const cards = Array.from(membersContainer.querySelectorAll('.member-card'));
+
+        const members = cards.map(c => ({
+          name: c.querySelector('.member-name-input').value.trim(),
+          tasks: c.querySelector('.member-task-input').value.trim()
+        })).filter(m => m.name !== '' || m.tasks !== '');
 
         if (!group) return showAlert('regAlert', 'error', 'يرجى اختيار رقم المجموعة.');
         if (!topic) return showAlert('regAlert', 'error', 'يرجى اختيار عنوان التقرير من القائمة المنسدلة.');
-        if (names.length < 1) return showAlert('regAlert', 'error', 'يرجى إدخال اسم طالب واحد على الأقل.');
+        if (members.length < 1) return showAlert('regAlert', 'error', 'يرجى إدخال بيانات طالب واحد على الأقل.');
 
-        for (const n of names) {
-          if (!isValidArabicTriple(n)) {
-            return showAlert('regAlert', 'error', 'الاسم "' + n + '" غير مقبول. يجب أن يكون اسماً ثلاثياً باللغة العربية فقط.');
+        for (let i = 0; i < members.length; i++) {
+          const m = members[i];
+          if (!isValidArabicTriple(m.name)) {
+            return showAlert('regAlert', 'error', 'الاسم "' + m.name + '" غير مقبول. يجب أن يكون اسماً ثلاثياً باللغة العربية فقط.');
+          }
+          if (!m.tasks || m.tasks.length < 5) {
+            return showAlert('regAlert', 'error', 'يرجى ذكر المهام التي قام بها الطالب "' + m.name + '" بوضوح.');
           }
         }
 
-        const normSet = new Set(names.map(normalizeArabic));
-        if (normSet.size !== names.length) {
+        const normNames = new Set(members.map(m => normalizeText(m.name)));
+        if (normNames.size !== members.length) {
           return showAlert('regAlert', 'error', 'يوجد تكرار في أسماء الطلبة داخل المجموعة.');
+        }
+
+        const normTasks = new Set(members.map(m => normalizeText(m.tasks)));
+        if (normTasks.size !== members.length) {
+          return showAlert('regAlert', 'error', 'لا يُسمح بتكرار أو تطابق المهام بين طلبة المجموعة الواحدة! يجب أن يذكر كل طالب مهامه الخاصة المختلفة عن زملائه.');
         }
 
         const btn = document.getElementById('regSubmitBtn');
         btn.disabled = true;
         btn.textContent = 'جاري التحقق وتثبيت الحجز...';
 
-        callBackend('register', { group, topic, names })
+        callBackend('register', { group, topic, members })
           .then(res => {
             btn.disabled = false;
             btn.textContent = 'تأكيد الحجز والحصول على رمز التسليم';
@@ -1232,14 +1273,14 @@
               return;
             }
 
-            showAlert('regAlert', 'success', 'تم تسجيل المجموعة وحجز العنوان بنجاح!');
+            showAlert('regAlert', 'success', 'تم تسجيل المجموعة وتوثيق مهام كل طالب وحجز العنوان بنجاح!');
             document.getElementById('receiptBox').style.display = 'block';
             document.getElementById('receiptCode').textContent = res.code;
             document.getElementById('receiptDetails').textContent =
               'المجموعة: ' + res.group + ' | العنوان: ' + res.topic;
 
             membersContainer.textContent = '';
-            addMemberInput();
+            addMemberCard();
             topicSearchInput.value = '';
             setSelectedTopic('');
             fetchState();
@@ -1329,7 +1370,6 @@
         reader.readAsDataURL(file);
       });
 
-      // جلب البيانات من الخادم فور تحميل الصفحة
       fetchState();
     })();
   </script>
