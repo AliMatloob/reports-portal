@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>بوابة تقارير أساسيات علوم الحاسوب</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 22l-8 10 8 10M44 22l8 10-8 10M35 18l-6 28' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +23,6 @@
       --success-soft: rgba(22, 163, 74, 0.12);
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.12);
-      --warning: #d97706;
       --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
       --radius: 14px;
     }
@@ -41,7 +41,6 @@
       --success-soft: rgba(34, 197, 94, 0.15);
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.15);
-      --warning: #fbbf24;
       --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
     }
 
@@ -57,7 +56,6 @@
 
     .container { max-width: 880px; margin: 0 auto; padding: 0 1.25rem; }
 
-    /* Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -100,7 +98,6 @@
     }
     .theme-btn:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* Countdown Banner */
     .timer-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -134,7 +131,6 @@
     }
     .time-box .lbl { font-size: 0.72rem; color: var(--text-muted); }
 
-    /* Stats & Tabs */
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -178,7 +174,6 @@
       color: #ffffff;
     }
 
-    /* Card & Form */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -258,7 +253,6 @@
     .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
     .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Alerts & Receipt */
     .alert {
       padding: 0.9rem 1rem;
       border-radius: 10px;
@@ -307,9 +301,13 @@
     .hidden { display: none !important; }
     .loader {
       text-align: center;
-      padding: 2rem;
+      padding: 1.5rem;
       color: var(--text-muted);
       font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
     }
   </style>
 </head>
@@ -337,11 +335,10 @@
   </header>
 
   <main class="container">
-    <!-- Countdown -->
     <section class="timer-card">
       <div class="timer-info">
         <h2 id="timerTitle">الوقت المتبقي لإغلاق التسجيل والتسليم</h2>
-        <span id="deadlineText">جاري مزامنة التوقيت مع الخادم...</span>
+        <span id="deadlineText">الموعد النهائي: 5 يناير 2027 - 11:59 م</span>
       </div>
       <div class="countdown-boxes" id="countdownBoxes">
         <div class="time-box"><span class="num" id="cdDays">00</span><span class="lbl">يوم</span></div>
@@ -351,7 +348,6 @@
       </div>
     </section>
 
-    <!-- Stats -->
     <section class="stats-bar">
       <div class="stat-item">
         <span>العناوين المتاحة للحجز</span>
@@ -363,7 +359,6 @@
       </div>
     </section>
 
-    <!-- Tabs -->
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabReg">1. حجز عنوان ومجموعة</button>
       <button type="button" class="tab-btn" id="tabUp">2. تسليم التقرير (PDF)</button>
@@ -438,11 +433,18 @@
     </section>
   </main>
 
+  <!-- حقن البيانات الأولية من الخادم مباشرة -->
+  <script id="server-bootstrap" type="application/json"><?!= typeof initialStateJson !== 'undefined' ? initialStateJson : 'null' ?></script>
+
   <script>
     (function() {
       'use strict';
 
-      // 1. إدارة المظهر (داكن / مضيء) حسب إعدادات الجهاز مع إمكانية التبديل اليدوي
+      // إذا كنت تستضيف ملف HTML خارج Google Apps Script (مثل GitHub Pages)، ضع رابط نشر الـ Web App (/exec) هنا:
+      const FALLBACK_API_URL = "<?!= typeof webAppUrl !== 'undefined' ? webAppUrl : '' ?>";
+      const DEFAULT_DEADLINE_MS = new Date('2027-01-05T23:59:59+03:00').getTime();
+
+      // 1. إدارة المظهر (داكن / مضيء) حسب إعدادات الجهاز
       const rootEl = document.documentElement;
       const themeToggle = document.getElementById('themeToggle');
       const themeIcon = document.getElementById('themeIcon');
@@ -478,17 +480,17 @@
         applyTheme(next);
       });
 
-      // 2. المتغيرات العامة وحالة التطبيق
+      // 2. تشغيل عداد الوقت فوراً حتى قبل استجابة الخادم
       let appState = null;
       let serverTimeOffset = 0;
       let timerInterval = null;
 
-      // 3. تشغيل ومزامنة عداد الوقت التنازلي
       function startCountdown(serverNowMs, deadlineMs) {
         if (timerInterval) clearInterval(timerInterval);
-        serverTimeOffset = serverNowMs - Date.now();
+        const targetMs = deadlineMs || DEFAULT_DEADLINE_MS;
+        serverTimeOffset = serverNowMs ? (serverNowMs - Date.now()) : 0;
 
-        const deadlineDate = new Date(deadlineMs);
+        const deadlineDate = new Date(targetMs);
         document.getElementById('deadlineText').textContent =
           'الموعد النهائي: ' + deadlineDate.toLocaleString('ar-IQ', {
             year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
@@ -496,7 +498,7 @@
 
         function tick() {
           const now = Date.now() + serverTimeOffset;
-          const diff = deadlineMs - now;
+          const diff = targetMs - now;
 
           if (diff <= 0) {
             clearInterval(timerInterval);
@@ -525,7 +527,50 @@
         timerInterval = setInterval(tick, 1000);
       }
 
-      // 4. التحقق من الاسم الثلاثي العربي في الواجهة
+      // تشغيل العداد مبدئياً فور فتح الصفحة
+      startCountdown(Date.now(), DEFAULT_DEADLINE_MS);
+
+      // 3. طبقة الاتصال الذكية (تعمل داخل GAS أو خارجه عبر Fetch)
+      const hasGas = (typeof google !== 'undefined' && google.script && google.script.run);
+
+      function callBackend(methodName, payload) {
+        return new Promise((resolve, reject) => {
+          if (hasGas) {
+            const runner = google.script.run
+              .withSuccessHandler(resolve)
+              .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))));
+            if (methodName === 'apiGetState') runner.apiGetState();
+            else if (methodName === 'apiRegister') runner.apiRegister(payload);
+            else if (methodName === 'apiUpload') runner.apiUpload(payload);
+            return;
+          }
+
+          // في حال فتح الملف خارج Google Apps Script
+          const apiUrl = FALLBACK_API_URL.startsWith('http') ? FALLBACK_API_URL : '';
+          if (!apiUrl) {
+            reject(new Error('أنت تفتح ملف HTML محلياً خارج Google Apps Script. يرجى فتح رابط نشر الـ Web App (/exec) أو وضع الرابط في FALLBACK_API_URL.'));
+            return;
+          }
+
+          if (methodName === 'apiGetState') {
+            fetch(apiUrl + '?action=state')
+              .then(r => r.json())
+              .then(resolve)
+              .catch(reject);
+          } else {
+            const action = methodName === 'apiRegister' ? 'register' : 'upload';
+            fetch(apiUrl, {
+              method: 'POST',
+              body: JSON.stringify(Object.assign({ action: action }, payload))
+            })
+              .then(r => r.json())
+              .then(resolve)
+              .catch(reject);
+          }
+        });
+      }
+
+      // 4. التحقق من الاسم الثلاثي العربي
       function isValidArabicTriple(name) {
         const words = String(name || '').trim().split(/\s+/);
         return words.length === 3 && words.every(w => /^[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC]+$/.test(w));
@@ -683,23 +728,26 @@
       }
 
       function fetchState() {
-        google.script.run
-          .withSuccessHandler(res => {
+        callBackend('apiGetState')
+          .then(res => {
             if (res && res.ok) {
               populateState(res);
             } else {
-              document.getElementById('loadingBox').textContent =
-                'خطأ من الخادم: ' + (res && res.error ? res.error : 'استجابة غير صالحة');
+              const box = document.getElementById('loadingBox');
+              box.classList.remove('hidden');
+              box.style.color = 'var(--danger)';
+              box.textContent = 'خطأ من الخادم: ' + (res && res.error ? res.error : 'استجابة غير صالحة');
             }
           })
-          .withFailureHandler(err => {
-            document.getElementById('loadingBox').textContent =
-              'تعذر الاتصال بالخادم: ' + (err && err.message ? err.message : err);
-          })
-          .apiGetState();
+          .catch(err => {
+            const box = document.getElementById('loadingBox');
+            box.classList.remove('hidden');
+            box.style.color = 'var(--danger)';
+            box.textContent = err.message;
+          });
       }
 
-      // 7. التنقل بين التبويبات وتحديث البيانات عند التبديل
+      // 7. التنقل بين التبويبات
       const tabReg = document.getElementById('tabReg');
       const tabUp = document.getElementById('tabUp');
       const panelReg = document.getElementById('panelReg');
@@ -757,8 +805,8 @@
         btn.disabled = true;
         btn.textContent = 'جاري التحقق وتثبيت الحجز...';
 
-        google.script.run
-          .withSuccessHandler(res => {
+        callBackend('apiRegister', { group, topic, names })
+          .then(res => {
             btn.disabled = false;
             btn.textContent = 'تأكيد الحجز والحصول على رمز التسليم';
 
@@ -779,12 +827,11 @@
             document.getElementById('topicSearch').value = '';
             fetchState();
           })
-          .withFailureHandler(() => {
+          .catch(err => {
             btn.disabled = false;
             btn.textContent = 'تأكيد الحجز والحصول على رمز التسليم';
-            showAlert('regAlert', 'error', 'حدث خطأ في الاتصال بالخادم، حاول مرة أخرى.');
-          })
-          .apiRegister({ group, topic, names });
+            showAlert('regAlert', 'error', 'حدث خطأ: ' + err.message);
+          });
       });
 
       // 9. معاينة اسم الملف قبل الرفع والتحقق من صيغة PDF
@@ -840,8 +887,13 @@
         const reader = new FileReader();
         reader.onload = function(evt) {
           const base64Data = evt.target.result.split(',')[1];
-          google.script.run
-            .withSuccessHandler(res => {
+          callBackend('apiUpload', {
+            group: group,
+            code: code,
+            filename: file.name,
+            data: base64Data
+          })
+            .then(res => {
               btn.disabled = false;
               btn.textContent = 'رفع وتسليم التقرير';
               if (!res.ok) {
@@ -851,22 +903,27 @@
               document.getElementById('upForm').reset();
               filePreview.style.display = 'none';
             })
-            .withFailureHandler(() => {
+            .catch(err => {
               btn.disabled = false;
               btn.textContent = 'رفع وتسليم التقرير';
-              showAlert('upAlert', 'error', 'فشل رفع الملف، تأكد من اتصال الإنترنت وحاول مجدداً.');
-            })
-            .apiUpload({
-              group: group,
-              code: code,
-              filename: file.name,
-              data: base64Data
+              showAlert('upAlert', 'error', 'فشل رفع الملف: ' + err.message);
             });
         };
         reader.readAsDataURL(file);
       });
 
-      // التشغيل الأولي
+      // 11. قراءة البيانات المحقونة فوراً عند فتح الصفحة، ثم تحديثها في الخلفية
+      try {
+        const bootEl = document.getElementById('server-bootstrap');
+        const raw = bootEl ? bootEl.textContent.trim() : '';
+        if (raw && raw.startsWith('{')) {
+          const initialData = JSON.parse(raw);
+          if (initialData && initialData.ok) {
+            populateState(initialData);
+          }
+        }
+      } catch (e) {}
+
       fetchState();
     })();
   </script>
