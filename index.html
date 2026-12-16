@@ -208,6 +208,10 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px var(--primary-soft);
     }
+    .field-invalid {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px var(--danger-soft) !important;
+    }
 
     /* القائمة المنسدلة الاحترافية */
     .pro-dropdown {
@@ -430,13 +434,13 @@
       font-size: 0.88rem;
     }
 
-    /* بطاقة الطالب ومهامه */
+    /* بطاقة الطالب ومهامه الإلزامية */
     .member-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 0.9rem;
-      margin-bottom: 0.85rem;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
       transition: border-color 0.2s;
     }
     .member-card:focus-within { border-color: var(--primary); }
@@ -445,7 +449,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.55rem;
+      margin-bottom: 0.65rem;
     }
     .member-badge {
       font-size: 0.82rem;
@@ -455,12 +459,29 @@
       padding: 0.15rem 0.65rem;
       border-radius: 99px;
     }
+    .sub-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.65rem;
+      margin-bottom: 0.3rem;
+    }
+    .req-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 0.08rem 0.5rem;
+      border-radius: 6px;
+    }
     .member-card input,
     .member-card textarea {
       background: var(--surface);
     }
     .member-card textarea {
-      margin-top: 0.55rem;
       min-height: 68px;
       resize: vertical;
       font-size: 0.9rem;
@@ -623,7 +644,7 @@
     <!-- Section 1: Registration -->
     <section id="panelReg" class="card hidden">
       <h3 class="card-title">حجز عنوان التقرير وتكوين المجموعة</h3>
-      <p class="card-sub">بمجرد حجز العنوان يختفي فوراً من القائمة، ويجب تحديد مهام مستقلة غير مكررة لكل طالب.</p>
+      <p class="card-sub">يجب أن تتكون كل مجموعة من <strong>3 إلى 4 طلاب</strong>، و<strong>كتابة المهام إلزامية</strong> لكل طالب دون تكرار.</p>
 
       <div id="regAlert" class="alert"></div>
 
@@ -665,10 +686,10 @@
         </div>
 
         <div class="form-group">
-          <label>بيانات طلبة المجموعة ومهام كل طالب في التقرير</label>
+          <label>بيانات طلبة المجموعة ومهام كل طالب في التقرير (3 طلاب إلزامي، والرابع اختياري)</label>
           <div id="membersContainer"></div>
-          <button type="button" class="add-btn" id="addMemberBtn">+ إضافة طالب آخر (الحد الأقصى 4)</button>
-          <span class="hint">• الاسم: ثلاثي باللغة العربية حصراً (مثال: محمد علي حسن).<br>• المهام: اذكر الجزء أو الدور الذي أنجزه كل طالب بدقة؛ يُمنع تكرار نفس المهام بين طالبين ضمن نفس التقرير.</span>
+          <button type="button" class="add-btn" id="addMemberBtn">+ إضافة الطالب الرابع (اختياري)</button>
+          <span class="hint">• العدد المطلوب: 3 طلاب كحد أدنى و 4 طلاب كحد أقصى.<br>• الاسم: ثلاثي باللغة العربية حصراً (مثال: محمد علي حسن).<br>• المهام (إلزامي لكل طالب): اذكر الجزء أو الدور الذي أنجزه كل طالب بوضوح (10 أحرف على الأقل)؛ يُمنع تكرار نفس المهام بين طالبين ضمن نفس التقرير.</span>
         </div>
 
         <button type="submit" class="submit-btn" id="regSubmitBtn">تأكيد الحجز والحصول على رمز التسليم</button>
@@ -1010,7 +1031,7 @@
         if (!topicDropdown.contains(e.target)) closeDropdown();
       });
 
-      // 5. التحقق من الاسم الثلاثي العربي وتطبيع النصوص
+      // 5. التحقق من الاسم الثلاثي العربي وجودة وصف المهام
       function isValidArabicTriple(name) {
         const words = String(name || '').trim().split(/\s+/);
         return words.length === 3 && words.every(w => /^[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC]+$/.test(w));
@@ -1026,9 +1047,18 @@
           .replace(/\s+/g, ' ').trim().toLowerCase();
       }
 
-      // 6. بناء بطاقات الطلبة ومهامهم بأمان تام (بدون innerHTML لمنع XSS)
+      function isValidTaskDescription(t) {
+        const minLen = (appState && appState.minTaskLen) ? appState.minTaskLen : 10;
+        const cleaned = normalizeText(t).replace(/\s+/g, '');
+        if (cleaned.length < minLen) return false;
+        if (new Set(cleaned.split('')).size < 4) return false;
+        return true;
+      }
+
+      // 6. بناء بطاقات الطلبة ومهامهم الإلزامية (3 طلاب إلزاميين + 1 اختياري)
       const membersContainer = document.getElementById('membersContainer');
       const addMemberBtn = document.getElementById('addMemberBtn');
+      const MIN_REQUIRED_MEMBERS = 3;
 
       const taskPlaceholders = [
         'مثال: كتابة المقدمة (Introduction) والبحث في المفاهيم الأساسية...',
@@ -1042,6 +1072,8 @@
         const max = appState ? appState.maxMembers : 4;
         if (currentCount >= max) return;
 
+        const isMandatory = currentCount < MIN_REQUIRED_MEMBERS;
+
         const card = document.createElement('div');
         card.className = 'member-card';
 
@@ -1050,14 +1082,14 @@
 
         const badge = document.createElement('span');
         badge.className = 'member-badge';
-        badge.textContent = 'الطالب ' + (currentCount + 1);
+        badge.textContent = 'الطالب ' + (currentCount + 1) + (isMandatory ? ' (إلزامي)' : ' (اختياري)');
         header.appendChild(badge);
 
-        if (currentCount > 0) {
+        if (!isMandatory) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'icon-btn';
-          delBtn.textContent = 'حذف الطالب ×';
+          delBtn.textContent = 'حذف الطالب الرابع ×';
           delBtn.addEventListener('click', () => {
             card.remove();
             updateMemberCardsLabels();
@@ -1065,23 +1097,43 @@
           header.appendChild(delBtn);
         }
 
+        const nameLabel = document.createElement('div');
+        nameLabel.className = 'sub-label';
+        nameLabel.textContent = 'الاسم الثلاثي للطالب (باللغة العربية):';
+        const nameReqPill = document.createElement('span');
+        nameReqPill.className = 'req-pill';
+        nameReqPill.textContent = 'إلزامي';
+        nameLabel.appendChild(nameReqPill);
+
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
         nameInput.className = 'member-name-input';
-        nameInput.placeholder = 'الاسم الثلاثي باللغة العربية فقط (مثال: محمد علي حسن)';
+        nameInput.placeholder = 'مثال: محمد علي حسن';
         nameInput.value = nameVal;
         nameInput.maxLength = 70;
         nameInput.required = true;
+        nameInput.addEventListener('input', () => nameInput.classList.remove('field-invalid'));
+
+        const taskLabel = document.createElement('div');
+        taskLabel.className = 'sub-label';
+        taskLabel.textContent = 'المهام التي قام بها الطالب في التقرير:';
+        const taskReqPill = document.createElement('span');
+        taskReqPill.className = 'req-pill';
+        taskReqPill.textContent = 'إلزامي *';
+        taskLabel.appendChild(taskReqPill);
 
         const taskInput = document.createElement('textarea');
         taskInput.className = 'member-task-input';
-        taskInput.placeholder = 'المهام التي قام بها الطالب في التقرير — ' + taskPlaceholders[currentCount % taskPlaceholders.length];
+        taskInput.placeholder = taskPlaceholders[currentCount % taskPlaceholders.length];
         taskInput.value = tasksVal;
         taskInput.maxLength = 350;
         taskInput.required = true;
+        taskInput.addEventListener('input', () => taskInput.classList.remove('field-invalid'));
 
         card.appendChild(header);
+        card.appendChild(nameLabel);
         card.appendChild(nameInput);
+        card.appendChild(taskLabel);
         card.appendChild(taskInput);
 
         membersContainer.appendChild(card);
@@ -1092,15 +1144,24 @@
         const cards = membersContainer.querySelectorAll('.member-card');
         const max = appState ? appState.maxMembers : 4;
         cards.forEach((c, idx) => {
-          c.querySelector('.member-badge').textContent = 'الطالب ' + (idx + 1);
+          const isMandatory = idx < MIN_REQUIRED_MEMBERS;
+          c.querySelector('.member-badge').textContent =
+            'الطالب ' + (idx + 1) + (isMandatory ? ' (إلزامي)' : ' (اختياري)');
           c.querySelector('.member-task-input').placeholder =
-            'المهام التي قام بها الطالب في التقرير — ' + taskPlaceholders[idx % taskPlaceholders.length];
+            taskPlaceholders[idx % taskPlaceholders.length];
         });
         addMemberBtn.style.display = cards.length >= max ? 'none' : 'inline-block';
       }
 
+      function initDefaultMemberCards() {
+        membersContainer.textContent = '';
+        for (let i = 0; i < MIN_REQUIRED_MEMBERS; i++) {
+          addMemberCard();
+        }
+      }
+
       addMemberBtn.addEventListener('click', () => addMemberCard());
-      addMemberCard();
+      initDefaultMemberCards();
 
       // 7. تعبئة البيانات من الخادم
       function populateState(state) {
@@ -1217,35 +1278,51 @@
         const el = document.getElementById(elId);
         el.className = 'alert ' + type;
         el.textContent = msg;
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      // 9. إرسال نموذج الحجز والتحقق من عدم تكرار الأسماء والمهام
+      // 9. إرسال نموذج الحجز والتحقق الصارم من إلزامية المهام لكل طالب
       document.getElementById('regForm').addEventListener('submit', e => {
         e.preventDefault();
         const alertEl = document.getElementById('regAlert');
         alertEl.className = 'alert';
 
+        document.querySelectorAll('.field-invalid').forEach(el => el.classList.remove('field-invalid'));
+
         const group = document.getElementById('groupSelect').value;
         const topic = selectedTopic;
         const cards = Array.from(membersContainer.querySelectorAll('.member-card'));
 
-        const members = cards.map(c => ({
-          name: c.querySelector('.member-name-input').value.trim(),
-          tasks: c.querySelector('.member-task-input').value.trim()
-        })).filter(m => m.name !== '' || m.tasks !== '');
+        const minReq = (appState && appState.minMembers) ? appState.minMembers : MIN_REQUIRED_MEMBERS;
 
         if (!group) return showAlert('regAlert', 'error', 'يرجى اختيار رقم المجموعة.');
         if (!topic) return showAlert('regAlert', 'error', 'يرجى اختيار عنوان التقرير من القائمة المنسدلة.');
-        if (members.length < 1) return showAlert('regAlert', 'error', 'يرجى إدخال بيانات طالب واحد على الأقل.');
 
-        for (let i = 0; i < members.length; i++) {
-          const m = members[i];
-          if (!isValidArabicTriple(m.name)) {
-            return showAlert('regAlert', 'error', 'الاسم "' + m.name + '" غير مقبول. يجب أن يكون اسماً ثلاثياً باللغة العربية فقط.');
+        const members = [];
+        for (let i = 0; i < cards.length; i++) {
+          const nameEl = cards[i].querySelector('.member-name-input');
+          const taskEl = cards[i].querySelector('.member-task-input');
+          const nameVal = nameEl.value.trim();
+          const taskVal = taskEl.value.trim();
+
+          // إذا كانت البطاقة ضمن الطلاب الثلاثة الإلزاميين أو تم إدخال أي بيان في البطاقة الرابعة
+          if (i < minReq || nameVal !== '' || taskVal !== '') {
+            if (!isValidArabicTriple(nameVal)) {
+              nameEl.classList.add('field-invalid');
+              nameEl.focus();
+              return showAlert('regAlert', 'error', 'يرجى إدخال الاسم الثلاثي باللغة العربية فقط للطالب رقم ' + (i + 1) + '.');
+            }
+            if (!isValidTaskDescription(taskVal)) {
+              taskEl.classList.add('field-invalid');
+              taskEl.focus();
+              return showAlert('regAlert', 'error', 'كتابة المهام إلزامية! يرجى كتابة وصف واضح للمهام التي قام بها الطالب رقم ' + (i + 1) + ' ("' + nameVal + '") بحد أدنى 10 أحرف.');
+            }
+            members.push({ name: nameVal, tasks: taskVal, taskEl: taskEl });
           }
-          if (!m.tasks || m.tasks.length < 5) {
-            return showAlert('regAlert', 'error', 'يرجى ذكر المهام التي قام بها الطالب "' + m.name + '" بوضوح.');
-          }
+        }
+
+        if (members.length < minReq) {
+          return showAlert('regAlert', 'error', 'لا يمكن التسجيل بأقل من ' + minReq + ' طلاب! يرجى إكمال بيانات ومهام جميع الطلبة الثلاثة.');
         }
 
         const normNames = new Set(members.map(m => normalizeText(m.name)));
@@ -1253,16 +1330,24 @@
           return showAlert('regAlert', 'error', 'يوجد تكرار في أسماء الطلبة داخل المجموعة.');
         }
 
-        const normTasks = new Set(members.map(m => normalizeText(m.tasks)));
-        if (normTasks.size !== members.length) {
-          return showAlert('regAlert', 'error', 'لا يُسمح بتكرار أو تطابق المهام بين طلبة المجموعة الواحدة! يجب أن يذكر كل طالب مهامه الخاصة المختلفة عن زملائه.');
+        const seenTasks = new Set();
+        for (let i = 0; i < members.length; i++) {
+          const nt = normalizeText(members[i].tasks);
+          if (seenTasks.has(nt)) {
+            members[i].taskEl.classList.add('field-invalid');
+            members[i].taskEl.focus();
+            return showAlert('regAlert', 'error', 'لا يُسمح بتكرار أو تطابق المهام بين طلبة المجموعة الواحدة! يرجى تعديل مهام الطالب "' + members[i].name + '".');
+          }
+          seenTasks.add(nt);
         }
+
+        const payloadMembers = members.map(m => ({ name: m.name, tasks: m.tasks }));
 
         const btn = document.getElementById('regSubmitBtn');
         btn.disabled = true;
         btn.textContent = 'جاري التحقق وتثبيت الحجز...';
 
-        callBackend('register', { group, topic, members })
+        callBackend('register', { group, topic, members: payloadMembers })
           .then(res => {
             btn.disabled = false;
             btn.textContent = 'تأكيد الحجز والحصول على رمز التسليم';
@@ -1279,8 +1364,7 @@
             document.getElementById('receiptDetails').textContent =
               'المجموعة: ' + res.group + ' | العنوان: ' + res.topic;
 
-            membersContainer.textContent = '';
-            addMemberCard();
+            initDefaultMemberCards();
             topicSearchInput.value = '';
             setSelectedTopic('');
             fetchState();
