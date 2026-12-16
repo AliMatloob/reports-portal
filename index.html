@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>بوابة تقارير أساسيات علوم الحاسوب</title>
+  <title>بوابة تقارير أساسيات علوم الحاسوب | CS Reports Portal</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 22l-8 10 8 10M44 22l8 10-8 10M35 18l-6 28' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -433,15 +433,11 @@
     </section>
   </main>
 
-  <!-- حقن البيانات الأولية من الخادم مباشرة -->
-  <script id="server-bootstrap" type="application/json"><?!= typeof initialStateJson !== 'undefined' ? initialStateJson : 'null' ?></script>
-
   <script>
     (function() {
       'use strict';
 
-      // إذا كنت تستضيف ملف HTML خارج Google Apps Script (مثل GitHub Pages)، ضع رابط نشر الـ Web App (/exec) هنا:
-      const FALLBACK_API_URL = "<?!= typeof webAppUrl !== 'undefined' ? webAppUrl : '' ?>";
+      const API_URL = "https://script.google.com/macros/s/AKfycbxsvhAaLNZbmae-W9Sxe3BPs7X9asM0bSsR_67WvbshIsp5VDM7XuwK-b9AMY5j-Stbfg/exec";
       const DEFAULT_DEADLINE_MS = new Date('2027-01-05T23:59:59+03:00').getTime();
 
       // 1. إدارة المظهر (داكن / مضيء) حسب إعدادات الجهاز
@@ -480,7 +476,7 @@
         applyTheme(next);
       });
 
-      // 2. تشغيل عداد الوقت فوراً حتى قبل استجابة الخادم
+      // 2. عداد الوقت التنازلي المتزامن مع الخادم
       let appState = null;
       let serverTimeOffset = 0;
       let timerInterval = null;
@@ -527,47 +523,27 @@
         timerInterval = setInterval(tick, 1000);
       }
 
-      // تشغيل العداد مبدئياً فور فتح الصفحة
       startCountdown(Date.now(), DEFAULT_DEADLINE_MS);
 
-      // 3. طبقة الاتصال الذكية (تعمل داخل GAS أو خارجه عبر Fetch)
-      const hasGas = (typeof google !== 'undefined' && google.script && google.script.run);
-
-      function callBackend(methodName, payload) {
-        return new Promise((resolve, reject) => {
-          if (hasGas) {
-            const runner = google.script.run
-              .withSuccessHandler(resolve)
-              .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))));
-            if (methodName === 'apiGetState') runner.apiGetState();
-            else if (methodName === 'apiRegister') runner.apiRegister(payload);
-            else if (methodName === 'apiUpload') runner.apiUpload(payload);
-            return;
-          }
-
-          // في حال فتح الملف خارج Google Apps Script
-          const apiUrl = FALLBACK_API_URL.startsWith('http') ? FALLBACK_API_URL : '';
-          if (!apiUrl) {
-            reject(new Error('أنت تفتح ملف HTML محلياً خارج Google Apps Script. يرجى فتح رابط نشر الـ Web App (/exec) أو وضع الرابط في FALLBACK_API_URL.'));
-            return;
-          }
-
-          if (methodName === 'apiGetState') {
-            fetch(apiUrl + '?action=state')
-              .then(r => r.json())
-              .then(resolve)
-              .catch(reject);
-          } else {
-            const action = methodName === 'apiRegister' ? 'register' : 'upload';
-            fetch(apiUrl, {
-              method: 'POST',
-              body: JSON.stringify(Object.assign({ action: action }, payload))
-            })
-              .then(r => r.json())
-              .then(resolve)
-              .catch(reject);
-          }
-        });
+      // 3. الاتصال بالخادم (Google Apps Script Web App)
+      async function callBackend(action, payload) {
+        if (action === 'state') {
+          const res = await fetch(API_URL + '?action=state', {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } else {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({ action: action }, payload))
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        }
       }
 
       // 4. التحقق من الاسم الثلاثي العربي
@@ -728,7 +704,7 @@
       }
 
       function fetchState() {
-        callBackend('apiGetState')
+        callBackend('state')
           .then(res => {
             if (res && res.ok) {
               populateState(res);
@@ -743,7 +719,7 @@
             const box = document.getElementById('loadingBox');
             box.classList.remove('hidden');
             box.style.color = 'var(--danger)';
-            box.textContent = err.message;
+            box.textContent = 'تعذر الاتصال بالخادم (' + err.message + '). تأكد من أن نشر Apps Script مضبوط على Anyone.';
           });
       }
 
@@ -805,7 +781,7 @@
         btn.disabled = true;
         btn.textContent = 'جاري التحقق وتثبيت الحجز...';
 
-        callBackend('apiRegister', { group, topic, names })
+        callBackend('register', { group, topic, names })
           .then(res => {
             btn.disabled = false;
             btn.textContent = 'تأكيد الحجز والحصول على رمز التسليم';
@@ -830,7 +806,7 @@
           .catch(err => {
             btn.disabled = false;
             btn.textContent = 'تأكيد الحجز والحصول على رمز التسليم';
-            showAlert('regAlert', 'error', 'حدث خطأ: ' + err.message);
+            showAlert('regAlert', 'error', 'حدث خطأ في الاتصال: ' + err.message);
           });
       });
 
@@ -887,7 +863,7 @@
         const reader = new FileReader();
         reader.onload = function(evt) {
           const base64Data = evt.target.result.split(',')[1];
-          callBackend('apiUpload', {
+          callBackend('upload', {
             group: group,
             code: code,
             filename: file.name,
@@ -912,18 +888,7 @@
         reader.readAsDataURL(file);
       });
 
-      // 11. قراءة البيانات المحقونة فوراً عند فتح الصفحة، ثم تحديثها في الخلفية
-      try {
-        const bootEl = document.getElementById('server-bootstrap');
-        const raw = bootEl ? bootEl.textContent.trim() : '';
-        if (raw && raw.startsWith('{')) {
-          const initialData = JSON.parse(raw);
-          if (initialData && initialData.ok) {
-            populateState(initialData);
-          }
-        }
-      } catch (e) {}
-
+      // جلب البيانات من الخادم فور تحميل الصفحة
       fetchState();
     })();
   </script>
