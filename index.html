@@ -7,23 +7,25 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 22l-8 10 8 10M44 22l8 10-8 10M35 18l-6 28' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
       --surface-2: #f1f5f9;
+      --surface-hover: #e2e8f0;
       --text: #0f172a;
       --text-muted: #475569;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --primary-soft: rgba(37, 99, 235, 0.1);
+      --primary-soft: rgba(37, 99, 235, 0.12);
       --success: #16a34a;
       --success-soft: rgba(22, 163, 74, 0.12);
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.12);
       --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --dropdown-shadow: 0 14px 34px -4px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
       --radius: 14px;
     }
 
@@ -31,17 +33,19 @@
       --bg: #0b1120;
       --surface: #1e293b;
       --surface-2: #0f172a;
+      --surface-hover: #334155;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
       --primary: #3b82f6;
       --primary-hover: #60a5fa;
-      --primary-soft: rgba(59, 130, 246, 0.15);
+      --primary-soft: rgba(59, 130, 246, 0.18);
       --success: #22c55e;
       --success-soft: rgba(34, 197, 94, 0.15);
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.15);
       --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
+      --dropdown-shadow: 0 16px 38px -4px rgba(0, 0, 0, 0.65), 0 4px 14px -2px rgba(0, 0, 0, 0.4);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,7 +55,7 @@
       color: var(--text);
       line-height: 1.6;
       transition: background-color 0.25s ease, color 0.25s ease;
-      padding-bottom: 3rem;
+      padding-bottom: 4rem;
     }
 
     .container { max-width: 880px; margin: 0 auto; padding: 0 1.25rem; }
@@ -184,27 +188,267 @@
     .card-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.25rem; }
     .card-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem; }
 
-    .form-group { margin-bottom: 1.15rem; }
-    label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; }
-    .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem; display: block; }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.45rem; }
+    .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem; display: block; }
 
     select, input[type="text"], input[type="file"] {
       width: 100%;
-      padding: 0.7rem 0.9rem;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      padding: 0.72rem 0.95rem;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
       background: var(--surface-2);
       color: var(--text);
       font-family: inherit;
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    select:focus, input:focus { border-color: var(--primary); }
-    select.en-select { direction: ltr; text-align: left; font-family: 'Inter', 'Cairo', sans-serif; }
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
 
-    .topic-search { margin-bottom: 0.5rem; direction: ltr; text-align: left; font-family: 'Inter', 'Cairo', sans-serif; }
+    /* =========================================================
+       القائمة المنسدلة الاحترافية المخصصة (Pro Custom Dropdown)
+       ========================================================= */
+    .pro-dropdown {
+      position: relative;
+      width: 100%;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
 
+    .pro-dd-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.7rem 0.95rem;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+      text-align: left;
+    }
+
+    .pro-dd-trigger:hover {
+      border-color: var(--primary);
+    }
+
+    .pro-dropdown.open .pro-dd-trigger,
+    .pro-dd-trigger:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .pro-dd-value {
+      flex: 1;
+      line-height: 1.45;
+      word-break: break-word;
+      font-weight: 500;
+    }
+
+    .pro-dd-value.placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .pro-dd-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .pro-dd-clear {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-hover);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pro-dd-clear.visible { display: grid; }
+    .pro-dd-clear:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .pro-dd-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      transition: transform 0.22s ease;
+    }
+    .pro-dropdown.open .pro-dd-chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+
+    .pro-dd-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      box-shadow: var(--dropdown-shadow);
+      z-index: 100;
+      overflow: hidden;
+      display: none;
+      animation: ddFadeIn 0.16s ease-out;
+    }
+
+    .pro-dropdown.open .pro-dd-menu {
+      display: block;
+    }
+
+    @keyframes ddFadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pro-dd-search-wrap {
+      padding: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pro-dd-search-icon {
+      position: absolute;
+      left: 1.25rem;
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .pro-dd-search {
+      width: 100%;
+      padding: 0.55rem 0.85rem 0.55rem 2.2rem !important;
+      font-size: 0.9rem !important;
+      border-radius: 9px !important;
+      background: var(--surface-2) !important;
+      border: 1px solid var(--border) !important;
+      font-family: 'Inter', 'Cairo', sans-serif !important;
+    }
+
+    .pro-dd-meta {
+      padding: 0.35rem 0.85rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pro-dd-list {
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 0.35rem;
+      list-style: none;
+    }
+
+    /* شريط تمرير أنيق للقائمة */
+    .pro-dd-list::-webkit-scrollbar { width: 7px; }
+    .pro-dd-list::-webkit-scrollbar-track { background: transparent; }
+    .pro-dd-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 99px;
+    }
+    .pro-dd-list::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    .pro-dd-item {
+      padding: 0.65rem 0.8rem;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.91rem;
+      line-height: 1.45;
+      color: var(--text);
+      transition: background-color 0.14s, color 0.14s;
+      margin-bottom: 2px;
+    }
+
+    .pro-dd-item:hover,
+    .pro-dd-item.highlighted {
+      background: var(--surface-2);
+    }
+
+    .pro-dd-item.selected {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .pro-dd-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .pro-dd-item.selected .pro-dd-badge {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .pro-dd-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .pro-dd-mark {
+      background: rgba(250, 204, 21, 0.35);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .pro-dd-check {
+      width: 17px;
+      height: 17px;
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+      opacity: 0;
+    }
+    .pro-dd-item.selected .pro-dd-check { opacity: 1; }
+
+    .pro-dd-empty {
+      padding: 1.5rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* بقية عناصر النموذج */
     .member-row {
       display: flex;
       gap: 0.5rem;
@@ -380,10 +624,35 @@
         </div>
 
         <div class="form-group">
-          <label for="topicSearch">اختر عنوان التقرير (باللغة الإنجليزية)</label>
-          <input type="text" id="topicSearch" class="topic-search" placeholder="Search topic in English... (ابحث هنا لتصفية العناوين)">
-          <select id="topicSelect" class="en-select" size="6" required></select>
-          <span class="hint">يظهر في القائمة أعلاه العناوين غير المحجوزة فقط.</span>
+          <label id="topicDropdownLabel">اختر عنوان التقرير (باللغة الإنجليزية)</label>
+          <!-- قائمة منسدلة احترافية مخصصة -->
+          <div class="pro-dropdown" id="topicDropdown" aria-labelledby="topicDropdownLabel">
+            <button type="button" class="pro-dd-trigger" id="topicTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="pro-dd-value placeholder" id="topicDisplayValue">-- Select a Report Topic --</span>
+              <span class="pro-dd-actions">
+                <span class="pro-dd-clear" id="topicClearBtn" title="مسح الاختيار">×</span>
+                <svg class="pro-dd-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 8 10 12 14 8"></polyline>
+                </svg>
+              </span>
+            </button>
+
+            <div class="pro-dd-menu" id="topicMenu">
+              <div class="pro-dd-search-wrap">
+                <svg class="pro-dd-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" class="pro-dd-search" id="topicSearchInput" placeholder="Search topic by keyword (e.g. Encryption, CPU, Python)..." autocomplete="off">
+              </div>
+              <div class="pro-dd-meta">
+                <span id="topicCountBadge">Available topics: 0</span>
+                <span>Use ↑↓ & Enter</span>
+              </div>
+              <ul class="pro-dd-list" id="topicOptionsList" role="listbox"></ul>
+            </div>
+          </div>
+          <span class="hint">انقر على القائمة أعلاه للبحث واختيار العنوان؛ تختفي العناوين المحجوزة تلقائياً.</span>
         </div>
 
         <div class="form-group">
@@ -546,7 +815,199 @@
         }
       }
 
-      // 4. التحقق من الاسم الثلاثي العربي
+      // 4. منطق القائمة المنسدلة الاحترافية المخصصة (Pro Dropdown)
+      const topicDropdown = document.getElementById('topicDropdown');
+      const topicTrigger = document.getElementById('topicTrigger');
+      const topicDisplayValue = document.getElementById('topicDisplayValue');
+      const topicClearBtn = document.getElementById('topicClearBtn');
+      const topicSearchInput = document.getElementById('topicSearchInput');
+      const topicOptionsList = document.getElementById('topicOptionsList');
+      const topicCountBadge = document.getElementById('topicCountBadge');
+
+      let selectedTopic = '';
+      let filteredTopicsCache = [];
+      let highlightedIndex = -1;
+
+      function setSelectedTopic(value) {
+        selectedTopic = value || '';
+        if (selectedTopic) {
+          topicDisplayValue.textContent = selectedTopic;
+          topicDisplayValue.classList.remove('placeholder');
+          topicClearBtn.classList.add('visible');
+        } else {
+          topicDisplayValue.textContent = '-- Select a Report Topic --';
+          topicDisplayValue.classList.add('placeholder');
+          topicClearBtn.classList.remove('visible');
+        }
+        renderDropdownOptions(topicSearchInput.value);
+      }
+
+      function openDropdown() {
+        topicDropdown.classList.add('open');
+        topicTrigger.setAttribute('aria-expanded', 'true');
+        highlightedIndex = filteredTopicsCache.indexOf(selectedTopic);
+        renderDropdownOptions(topicSearchInput.value);
+        setTimeout(() => topicSearchInput.focus(), 10);
+      }
+
+      function closeDropdown() {
+        topicDropdown.classList.remove('open');
+        topicTrigger.setAttribute('aria-expanded', 'false');
+        highlightedIndex = -1;
+      }
+
+      // بناء نص العنصر مع تمييز حروف البحث بأمان تام ضد XSS
+      function buildHighlightedTextNode(text, query) {
+        const span = document.createElement('span');
+        span.className = 'pro-dd-text';
+        if (!query) {
+          span.textContent = text;
+          return span;
+        }
+        const lowerText = text.toLowerCase();
+        const lowerQuery = query.toLowerCase();
+        let lastIdx = 0;
+        let idx = lowerText.indexOf(lowerQuery);
+        while (idx !== -1) {
+          if (idx > lastIdx) {
+            span.appendChild(document.createTextNode(text.slice(lastIdx, idx)));
+          }
+          const mark = document.createElement('mark');
+          mark.className = 'pro-dd-mark';
+          mark.textContent = text.slice(idx, idx + query.length);
+          span.appendChild(mark);
+          lastIdx = idx + query.length;
+          idx = lowerText.indexOf(lowerQuery, lastIdx);
+        }
+        if (lastIdx < text.length) {
+          span.appendChild(document.createTextNode(text.slice(lastIdx)));
+        }
+        return span;
+      }
+
+      function renderDropdownOptions(filterText = '') {
+        topicOptionsList.textContent = '';
+        const allTopics = (appState && appState.availableTopics) ? appState.availableTopics : [];
+        const q = filterText.trim();
+
+        filteredTopicsCache = q
+          ? allTopics.filter(t => t.toLowerCase().includes(q.toLowerCase()))
+          : allTopics.slice();
+
+        topicCountBadge.textContent = q
+          ? `Showing ${filteredTopicsCache.length} of ${allTopics.length} available`
+          : `Available topics: ${allTopics.length}`;
+
+        if (filteredTopicsCache.length === 0) {
+          const emptyLi = document.createElement('li');
+          emptyLi.className = 'pro-dd-empty';
+          emptyLi.textContent = allTopics.length === 0
+            ? 'All topics have been reserved.'
+            : 'No matching topics found for "' + q + '"';
+          topicOptionsList.appendChild(emptyLi);
+          return;
+        }
+
+        filteredTopicsCache.forEach((title, idx) => {
+          const li = document.createElement('li');
+          li.className = 'pro-dd-item';
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', title === selectedTopic ? 'true' : 'false');
+
+          if (title === selectedTopic) li.classList.add('selected');
+          if (idx === highlightedIndex) li.classList.add('highlighted');
+
+          const badge = document.createElement('span');
+          badge.className = 'pro-dd-badge';
+          badge.textContent = '#' + String(idx + 1).padStart(2, '0');
+
+          const textSpan = buildHighlightedTextNode(title, q);
+
+          const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          checkSvg.setAttribute('class', 'pro-dd-check');
+          checkSvg.setAttribute('viewBox', '0 0 20 20');
+          checkSvg.setAttribute('fill', 'none');
+          checkSvg.setAttribute('stroke', 'currentColor');
+          checkSvg.setAttribute('stroke-width', '2.5');
+          checkSvg.setAttribute('stroke-linecap', 'round');
+          checkSvg.setAttribute('stroke-linejoin', 'round');
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          poly.setAttribute('points', '4 10 8 14 16 6');
+          checkSvg.appendChild(poly);
+
+          li.appendChild(badge);
+          li.appendChild(textSpan);
+          li.appendChild(checkSvg);
+
+          li.addEventListener('click', () => {
+            setSelectedTopic(title);
+            closeDropdown();
+            topicTrigger.focus();
+          });
+
+          li.addEventListener('mouseenter', () => {
+            highlightedIndex = idx;
+            const prev = topicOptionsList.querySelector('.highlighted');
+            if (prev) prev.classList.remove('highlighted');
+            li.classList.add('highlighted');
+          });
+
+          topicOptionsList.appendChild(li);
+        });
+      }
+
+      topicTrigger.addEventListener('click', () => {
+        if (topicDropdown.classList.contains('open')) closeDropdown();
+        else openDropdown();
+      });
+
+      topicClearBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        setSelectedTopic('');
+      });
+
+      topicSearchInput.addEventListener('input', e => {
+        highlightedIndex = 0;
+        renderDropdownOptions(e.target.value);
+      });
+
+      topicSearchInput.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (filteredTopicsCache.length > 0) {
+            highlightedIndex = (highlightedIndex + 1) % filteredTopicsCache.length;
+            renderDropdownOptions(topicSearchInput.value);
+            const activeItem = topicOptionsList.querySelectorAll('.pro-dd-item')[highlightedIndex];
+            if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (filteredTopicsCache.length > 0) {
+            highlightedIndex = (highlightedIndex - 1 + filteredTopicsCache.length) % filteredTopicsCache.length;
+            renderDropdownOptions(topicSearchInput.value);
+            const activeItem = topicOptionsList.querySelectorAll('.pro-dd-item')[highlightedIndex];
+            if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (highlightedIndex >= 0 && highlightedIndex < filteredTopicsCache.length) {
+            setSelectedTopic(filteredTopicsCache[highlightedIndex]);
+            closeDropdown();
+            topicTrigger.focus();
+          }
+        } else if (e.key === 'Escape') {
+          closeDropdown();
+          topicTrigger.focus();
+        }
+      });
+
+      document.addEventListener('click', e => {
+        if (!topicDropdown.contains(e.target)) {
+          closeDropdown();
+        }
+      });
+
+      // 5. التحقق من الاسم الثلاثي العربي
       function isValidArabicTriple(name) {
         const words = String(name || '').trim().split(/\s+/);
         return words.length === 3 && words.every(w => /^[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC]+$/.test(w));
@@ -561,7 +1022,7 @@
           .replace(/\s+/g, ' ').trim();
       }
 
-      // 5. بناء حقول أسماء الطلبة بأمان (بدون innerHTML لمنع XSS)
+      // 6. بناء حقول أسماء الطلبة بأمان (بدون innerHTML لمنع XSS)
       const membersContainer = document.getElementById('membersContainer');
       const addMemberBtn = document.getElementById('addMemberBtn');
 
@@ -612,37 +1073,7 @@
       addMemberBtn.addEventListener('click', () => addMemberInput());
       addMemberInput();
 
-      // 6. تعبئة القوائم المنسدلة بأمان تام
-      function renderTopicsList(filterText = '') {
-        const topicSelect = document.getElementById('topicSelect');
-        topicSelect.textContent = '';
-        if (!appState || !appState.availableTopics) return;
-
-        const q = filterText.trim().toLowerCase();
-        const filtered = q
-          ? appState.availableTopics.filter(t => t.toLowerCase().includes(q))
-          : appState.availableTopics;
-
-        if (filtered.length === 0) {
-          const opt = document.createElement('option');
-          opt.disabled = true;
-          opt.textContent = 'No matching available topics found';
-          topicSelect.appendChild(opt);
-          return;
-        }
-
-        filtered.forEach(title => {
-          const opt = document.createElement('option');
-          opt.value = title;
-          opt.textContent = title;
-          topicSelect.appendChild(opt);
-        });
-      }
-
-      document.getElementById('topicSearch').addEventListener('input', e => {
-        renderTopicsList(e.target.value);
-      });
-
+      // 7. تعبئة البيانات من الخادم
       function populateState(state) {
         appState = state;
         document.getElementById('loadingBox').classList.add('hidden');
@@ -660,7 +1091,15 @@
         document.getElementById('statGroups').textContent =
           state.availableGroups.length;
 
+        // إذا كان العنوان المختار سابقاً قد حُجز للتو، نُفرغ الاختيار
+        if (selectedTopic && !state.availableTopics.includes(selectedTopic)) {
+          setSelectedTopic('');
+        } else {
+          renderDropdownOptions(topicSearchInput.value);
+        }
+
         const groupSelect = document.getElementById('groupSelect');
+        const prevGroup = groupSelect.value;
         groupSelect.textContent = '';
         if (state.availableGroups.length === 0) {
           const opt = document.createElement('option');
@@ -676,11 +1115,13 @@
             const opt = document.createElement('option');
             opt.value = g;
             opt.textContent = g;
+            if (g === prevGroup) opt.selected = true;
             groupSelect.appendChild(opt);
           });
         }
 
         const upGroupSelect = document.getElementById('upGroupSelect');
+        const prevUpGroup = upGroupSelect.value;
         upGroupSelect.textContent = '';
         if (state.registeredGroups.length === 0) {
           const opt = document.createElement('option');
@@ -696,11 +1137,10 @@
             const opt = document.createElement('option');
             opt.value = g;
             opt.textContent = g;
+            if (g === prevUpGroup) opt.selected = true;
             upGroupSelect.appendChild(opt);
           });
         }
-
-        renderTopicsList(document.getElementById('topicSearch').value);
       }
 
       function fetchState() {
@@ -723,7 +1163,7 @@
           });
       }
 
-      // 7. التنقل بين التبويبات
+      // 8. التنقل بين التبويبات
       const tabReg = document.getElementById('tabReg');
       const tabUp = document.getElementById('tabUp');
       const panelReg = document.getElementById('panelReg');
@@ -751,19 +1191,19 @@
         el.textContent = msg;
       }
 
-      // 8. إرسال نموذج الحجز
+      // 9. إرسال نموذج الحجز
       document.getElementById('regForm').addEventListener('submit', e => {
         e.preventDefault();
         const alertEl = document.getElementById('regAlert');
         alertEl.className = 'alert';
 
         const group = document.getElementById('groupSelect').value;
-        const topic = document.getElementById('topicSelect').value;
+        const topic = selectedTopic;
         const inputs = Array.from(membersContainer.querySelectorAll('input'));
         const names = inputs.map(i => i.value.trim()).filter(Boolean);
 
         if (!group) return showAlert('regAlert', 'error', 'يرجى اختيار رقم المجموعة.');
-        if (!topic) return showAlert('regAlert', 'error', 'يرجى اختيار عنوان التقرير من القائمة.');
+        if (!topic) return showAlert('regAlert', 'error', 'يرجى اختيار عنوان التقرير من القائمة المنسدلة.');
         if (names.length < 1) return showAlert('regAlert', 'error', 'يرجى إدخال اسم طالب واحد على الأقل.');
 
         for (const n of names) {
@@ -800,7 +1240,8 @@
 
             membersContainer.textContent = '';
             addMemberInput();
-            document.getElementById('topicSearch').value = '';
+            topicSearchInput.value = '';
+            setSelectedTopic('');
             fetchState();
           })
           .catch(err => {
@@ -810,7 +1251,7 @@
           });
       });
 
-      // 9. معاينة اسم الملف قبل الرفع والتحقق من صيغة PDF
+      // 10. معاينة اسم الملف قبل الرفع والتحقق من صيغة PDF
       const upGroupSelect = document.getElementById('upGroupSelect');
       const pdfFileInput = document.getElementById('pdfFile');
       const filePreview = document.getElementById('fileRenamePreview');
@@ -836,7 +1277,7 @@
         updateFilePreview();
       });
 
-      // 10. رفع وتسليم ملف PDF
+      // 11. رفع وتسليم ملف PDF
       document.getElementById('upForm').addEventListener('submit', e => {
         e.preventDefault();
         document.getElementById('upAlert').className = 'alert';
