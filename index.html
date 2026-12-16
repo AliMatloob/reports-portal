@@ -2,7 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleusercontent.com https://script.google.com;">
   <title>بوابة تقارير أساسيات علوم الحاسوب</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 22l-8 10 8 10M44 22l8 10-8 10M35 18l-6 28' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -590,12 +589,12 @@
       }
 
       addMemberBtn.addEventListener('click', () => addMemberInput());
-      addMemberInput(); // الطالب الأول إجباري
+      addMemberInput();
 
       // 6. تعبئة القوائم المنسدلة بأمان تام
       function renderTopicsList(filterText = '') {
         const topicSelect = document.getElementById('topicSelect');
-        topicSelect.textContent = ''; // مسح آمن
+        topicSelect.textContent = '';
         if (!appState || !appState.availableTopics) return;
 
         const q = filterText.trim().toLowerCase();
@@ -614,7 +613,7 @@
         filtered.forEach(title => {
           const opt = document.createElement('option');
           opt.value = title;
-          opt.textContent = title; // نص آمن تماماً ضد XSS
+          opt.textContent = title;
           topicSelect.appendChild(opt);
         });
       }
@@ -626,7 +625,12 @@
       function populateState(state) {
         appState = state;
         document.getElementById('loadingBox').classList.add('hidden');
-        document.getElementById('panelReg').classList.remove('hidden');
+        
+        if (tabReg.classList.contains('active')) {
+          panelReg.classList.remove('hidden');
+        } else {
+          panelUp.classList.remove('hidden');
+        }
 
         startCountdown(state.serverNow, state.deadlineMs);
 
@@ -635,7 +639,6 @@
         document.getElementById('statGroups').textContent =
           state.availableGroups.length;
 
-        // تعبئة المجموعات المتاحة للحجز
         const groupSelect = document.getElementById('groupSelect');
         groupSelect.textContent = '';
         if (state.availableGroups.length === 0) {
@@ -656,7 +659,6 @@
           });
         }
 
-        // تعبئة المجموعات المسجلة لرفع الملفات
         const upGroupSelect = document.getElementById('upGroupSelect');
         upGroupSelect.textContent = '';
         if (state.registeredGroups.length === 0) {
@@ -683,10 +685,16 @@
       function fetchState() {
         google.script.run
           .withSuccessHandler(res => {
-            if (res && res.ok) populateState(res);
+            if (res && res.ok) {
+              populateState(res);
+            } else {
+              document.getElementById('loadingBox').textContent =
+                'خطأ من الخادم: ' + (res && res.error ? res.error : 'استجابة غير صالحة');
+            }
           })
           .withFailureHandler(err => {
-            document.getElementById('loadingBox').textContent = 'تعذر الاتصال بالخادم، يرجى تحديث الصفحة.';
+            document.getElementById('loadingBox').textContent =
+              'تعذر الاتصال بالخادم: ' + (err && err.message ? err.message : err);
           })
           .apiGetState();
       }
@@ -756,7 +764,7 @@
 
             if (!res.ok) {
               showAlert('regAlert', 'error', res.error);
-              if (res.conflict) fetchState(); // تحديث فوري لإخفاء العنوان المحجوز
+              if (res.conflict) fetchState();
               return;
             }
 
@@ -766,7 +774,6 @@
             document.getElementById('receiptDetails').textContent =
               'المجموعة: ' + res.group + ' | العنوان: ' + res.topic;
 
-            // إعادة ضبط الحقول وتحديث القائمة فوراً لإخفاء العنوان المحجوز
             membersContainer.textContent = '';
             addMemberInput();
             document.getElementById('topicSearch').value = '';
