@@ -3,12 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بوابة تقارير أساسيات علوم الحاسوب</title>
+<title>Computer Science Reports Portal</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M18 18h28v7H26v7h17v7H26v7h20v7H18z' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#14213d;--muted:#667085;--line:#e4e7ee;--brand:#1d4ed8;--brand2:#0ea5e9;--ok:#15803d;--bad:#b91c1c;--warn:#b45309;--r:16px}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#121a2b;--ink:#e8edf7;--muted:#93a0b8;--line:#223049;--brand:#3b82f6;--brand2:#38bdf8}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#121a2b;--ink:#e8edf7;--muted:#93a0b8;--line:#223049;--brand:#3b82f6;--brand2:#38bdf8}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#121a2b;--ink:#e8edf7;--muted:#93a0b8;--line:#223049;--brand:#3b82f6;--brand2:#38bdf8}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+.header-tools{display:flex;justify-content:flex-end;max-width:860px;margin:0 auto 8px;padding:0 14px}
+.theme-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer}
+.topic-state{float:left;font-size:12px;color:var(--muted)}
+.list div.reserved{opacity:.68;cursor:not-allowed}
+.list div.reserved:after{content:" — RESERVED";font-size:11px;font-weight:700;color:var(--bad)}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
 header{background:linear-gradient(135deg,#0f2a6b,#1d4ed8 55%,#0ea5e9);color:#fff;padding:34px 16px 70px;text-align:center}
@@ -74,8 +83,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
 </head>
 <body>
 <header>
-  <h1>بوابة تقارير مادة أساسيات علوم الحاسوب</h1>
-  <p>قسم الأمن السيبراني — المرحلة الأولى</p>
+  <div class="header-tools"><button class="theme-btn" id="themeToggle" type="button">تغيير المظهر</button></div>
+  <h1>Computer Science Fundamentals Reports Portal</h1>
+  <p>Cybersecurity Department — First Stage</p>
 </header>
 
 <div class="wrap">
@@ -86,12 +96,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
   </div>
 
   <div class="timer" id="timerBox">
-    <h4>الوقت المتبقي لإغلاق الاستمارة (5 كانون الثاني 2027)</h4>
+    <h4>الوقت المتبقي لإغلاق الاستمارة — 5 January 2027 (Iraq time)</h4>
     <div class="cd">
-      <div><b id="cdS">00</b><small>ثانية</small></div>
-      <div><b id="cdM">00</b><small>دقيقة</small></div>
-      <div><b id="cdH">00</b><small>ساعة</small></div>
-      <div><b id="cdD">0</b><small>يوم</small></div>
+      <div><b id="cdD">0</b><small>Days</small></div>
+      <div><b id="cdH">00</b><small>Hours</small></div>
+      <div><b id="cdM">00</b><small>Minutes</small></div>
+      <div><b id="cdS">00</b><small>Seconds</small></div>
     </div>
   </div>
   <div class="closed" id="closedBox">⛔ انتهى الموعد المحدد — تم إغلاق الاستمارة نهائياً ولا يمكن التسجيل أو تسليم التقارير.</div>
@@ -105,21 +115,21 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
   <section class="card" id="regCard">
     <div id="regForm">
       <h2>تسجيل المجموعة</h2>
-      <p class="sub">كل مجموعة من 1 إلى 4 طلاب. بعد التأكيد يُحجز العنوان واسم المجموعة ولا يمكن لأي مجموعة أخرى اختيارهما.</p>
+      <p class="sub">Each group may contain 1–4 students. Report titles remain visible; a title can be registered by one group only.</p>
 
-      <label>اسم المجموعة</label>
-      <select id="group"><option value="">— اختر المجموعة —</option></select>
+      <label>Group Name</label>
+      <select id="group"><option value="">— Select a group —</option></select>
 
-      <label>أسماء الطلاب (الاسم الثنائي على الأقل)</label>
+      <label>أسماء الطلاب (الاسم الثلاثي باللغة العربية حصراً)</label>
       <div id="members"></div>
       <button class="btn ghost sm" id="addMember" type="button">+ إضافة طالب</button>
 
-      <label>عنوان التقرير</label>
+      <label>Report Title (English)</label>
       <div class="combo">
-        <input id="topicInput" placeholder="ابحث أو اختر عنواناً من القائمة..." autocomplete="off">
+        <input id="topicInput" placeholder="Search or select an English report title..." autocomplete="off">
         <div class="list" id="topicList"></div>
       </div>
-      <div class="hint">تظهر هنا العناوين غير المحجوزة فقط، وتتحدث القائمة تلقائياً.</div>
+      <div class="hint">All titles remain visible. Reserved titles are marked and cannot be selected for a new registration.</div>
 
       <button class="btn primary" id="submitReg">تأكيد التسجيل</button>
     </div>
@@ -140,14 +150,14 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
   <!-- التسليم -->
   <section class="card hide" id="upCard">
     <h2>تسليم التقرير</h2>
-    <p class="sub">الصيغ المسموحة: PDF أو DOC أو DOCX — الحد الأقصى <span id="maxMB">10</span> ميغابايت. يمكنك إعادة الرفع وسيُعتمد آخر ملف.</p>
-    <label>اسم المجموعة</label>
+    <p class="sub">PDF files only. Maximum size: <span id="maxMB">10</span> MB. The uploaded file will be stored using the group name (e.g., Group 01.pdf).</p>
+    <label>Group Name</label>
     <select id="upGroup"><option value="">— اختر مجموعتك —</option></select>
-    <label>رمز التسليم (6 أرقام)</label>
-    <input id="upCode" inputmode="numeric" maxlength="6" placeholder="••••••" style="direction:ltr;text-align:center;letter-spacing:6px">
+    <label>رمز التسليم (8 أرقام)</label>
+    <input id="upCode" inputmode="numeric" maxlength="8" placeholder="••••••••" style="direction:ltr;text-align:center;letter-spacing:6px">
     <label>ملف التقرير</label>
-    <div class="drop" id="drop"><div>اسحب الملف إلى هنا أو <b>اضغط للاختيار</b></div><div class="hint" id="fname">لم يتم اختيار ملف</div></div>
-    <input type="file" id="file" class="hide" accept=".pdf,.doc,.docx">
+    <div class="drop" id="drop"><div>اسحب ملف PDF هنا أو <b>اضغط لاختيار الملف</b></div><div class="hint" id="fname">لم يتم اختيار ملف</div></div>
+    <input type="file" id="file" class="hide" accept="application/pdf,.pdf">
     <button class="btn primary" id="submitUp">رفع التقرير</button>
   </section>
 </div>
@@ -162,179 +172,160 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
 <div id="toast"></div>
 
 <script>
-/* ===== ضع هنا رابط Web App الناتج من Apps Script ===== */
+/* Google Apps Script Web App endpoint */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxwEq5sy5r3YlIlg0qZIdvwZhX4EqchCDx8ezpMHc_bu4RZKt6_S5ZzNxRkXkF9EoqWWQ/exec';
-
+const DEADLINE_FALLBACK = '2027-01-05T23:59:59+03:00';
 const $ = id => document.getElementById(id);
 let S = null, offset = 0, chosenTopic = '', closed = false, file = null, busy = false;
+let serverDeadline = DEADLINE_FALLBACK;
 
-function toast(msg, type='ok'){const t=$('toast');t.textContent=msg;t.className=type;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4500)}
+function toast(msg,type='ok'){const t=$('toast');t.textContent=msg;t.className=type;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4500)}
 async function api(payload){
-  const opt = payload ? {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)} : {};
-  const url = payload ? API_URL : API_URL+'?action=state&t='+Date.now();
-  const r = await fetch(url,opt); return r.json();
+  const opt=payload?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}:{};
+  const url=payload?API_URL:API_URL+'?action=state&t='+Date.now();
+  const r=await fetch(url,opt,{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); return r.json();
 }
+function applyTheme(theme){
+  document.documentElement.dataset.theme=theme;
+  try{localStorage.setItem('report_portal_theme',theme)}catch(e){}
+  $('themeToggle').textContent=theme==='dark'?'الوضع المضيء':'الوضع الداكن';
+}
+function initTheme(){
+  let saved=null;try{saved=localStorage.getItem('report_portal_theme')}catch(e){}
+  applyTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+}
+$('themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 
-/* ---------- الحالة ---------- */
 async function refresh(){
   try{
-    S = await api();
-    if(!S.ok) throw 0;
-    offset = new Date(S.serverNow) - Date.now();
-    closed = S.closed || closedByClock();
-    $('stTopics').textContent = S.availableTopics.length;
-    $('stGroups').textContent = S.availableGroups.length;
-    $('stDone').textContent = S.registeredGroups.length;
-    $('maxMB').textContent = S.maxFileMB;
-    fillSelect($('group'), S.availableGroups, '— اختر المجموعة —');
-    fillSelect($('upGroup'), S.registeredGroups, '— اختر مجموعتك —');
-    if(chosenTopic && !S.availableTopics.includes(chosenTopic)){
-      toast('العنوان الذي اخترته حُجز للتو من مجموعة أخرى، اختر عنواناً آخر.','err');
-      chosenTopic=''; $('topicInput').value='';
+    S=await api(); if(!S.ok) throw new Error('Bad state');
+    offset=new Date(S.serverNow).getTime()-Date.now();
+    serverDeadline=S.deadline||DEADLINE_FALLBACK;
+    closed=!!S.closed||closedByClock();
+    $('stTopics').textContent=S.totalTopics;
+    $('stGroups').textContent=S.availableGroups.length;
+    $('stDone').textContent=S.registeredGroups.length;
+    $('maxMB').textContent=S.maxFileMB;
+    fillSelect($('group'),S.availableGroups,'— اختر المجموعة —');
+    fillSelect($('upGroup'),S.registeredGroups,'— اختر مجموعتك —');
+    if(chosenTopic){
+      const item=(S.topics||[]).find(x=>x.title===chosenTopic);
+      if(!item||item.reserved){chosenTopic='';$('topicInput').value='';toast('تم حجز هذا العنوان من مجموعة أخرى. اختر عنواناً آخر.','err');}
     }
-    renderTopics(); applyClosed();
-  }catch(e){ toast('تعذر الاتصال بالخادم. تحقق من الإنترنت.','err'); }
+    renderTopics(); applyClosed(); tickCountdown();
+  }catch(e){toast('تعذر الاتصال بالخادم. تحقق من رابط Apps Script وصلاحيات النشر.','err');tickCountdown();}
 }
-function fillSelect(sel, arr, ph){
-  const cur = sel.value; sel.innerHTML = '';
-  sel.add(new Option(ph,''));
-  arr.forEach(g => sel.add(new Option(g,g)));
-  if(arr.includes(cur)) sel.value = cur;
-}
-function closedByClock(){ return S && (Date.now()+offset) > new Date(S.deadline).getTime(); }
+function fillSelect(sel,arr,ph){const cur=sel.value;sel.replaceChildren(new Option(ph,''));arr.forEach(g=>sel.add(new Option(g,g)));if(arr.includes(cur))sel.value=cur;}
+function closedByClock(){return Date.now()+offset>new Date(serverDeadline).getTime();}
 function applyClosed(){
-  $('closedBox').style.display = closed ? 'block':'none';
-  $('timerBox').classList.toggle('hide', closed);
-  document.querySelectorAll('#regCard input,#regCard select,#regCard button,#upCard input,#upCard select,#upCard button').forEach(el=>{ if(closed) el.disabled=true; });
-  if(closed) $('drop').style.pointerEvents='none';
+  $('closedBox').style.display=closed?'block':'none';
+  $('timerBox').classList.toggle('hide',closed);
+  document.querySelectorAll('#regCard input,#regCard select,#regCard button,#upCard input,#upCard select,#upCard button').forEach(el=>{if(closed)el.disabled=true;});
+  if(closed)$('drop').style.pointerEvents='none';
 }
-
-/* ---------- العد التنازلي ---------- */
-setInterval(()=>{
-  if(!S) return;
-  let ms = new Date(S.deadline) - (Date.now()+offset);
-  if(ms<=0){ if(!closed){closed=true;applyClosed();} return; }
+function tickCountdown(){
+  const ms=new Date(serverDeadline).getTime()-(Date.now()+offset);
+  if(!Number.isFinite(ms))return;
+  if(ms<=0){if(!closed){closed=true;applyClosed();}['cdD','cdH','cdM','cdS'].forEach(id=>$(id).textContent='00');return;}
   const s=Math.floor(ms/1000);
-  $('cdD').textContent=Math.floor(s/86400);
+  $('cdD').textContent=String(Math.floor(s/86400));
   $('cdH').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');
   $('cdM').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');
   $('cdS').textContent=String(s%60).padStart(2,'0');
-},1000);
-setInterval(()=>{ if(!busy && !closed) refresh(); },30000);
+}
+setInterval(tickCountdown,1000);
+setInterval(()=>{if(!busy&&!closed)refresh()},20000);
 
-/* ---------- التبويبات ---------- */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
-function showTab(t){
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
-  $('regCard').classList.toggle('hide',t!=='reg'); $('upCard').classList.toggle('hide',t!=='up');
-}
+function showTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$('regCard').classList.toggle('hide',t!=='reg');$('upCard').classList.toggle('hide',t!=='up');}
 
-/* ---------- الأعضاء ---------- */
 function addMember(){
-  const box=$('members'); const max=S?S.maxMembers:4;
-  if(box.children.length>=max) return;
-  const d=document.createElement('div'); d.className='member';
-  d.innerHTML='<span class="n"></span><input placeholder="الاسم الثنائي أو الثلاثي" maxlength="80"><button class="x" type="button" title="حذف">×</button>';
-  d.querySelector('.x').onclick=()=>{ if(box.children.length>1){d.remove();renum();} };
-  box.appendChild(d); renum();
+  const box=$('members'),max=S?S.maxMembers:4;if(box.children.length>=max)return;
+  const d=document.createElement('div');d.className='member';
+  const n=document.createElement('span');n.className='n';
+  const input=document.createElement('input');input.placeholder='الاسم الثلاثي باللغة العربية';input.maxLength=80;input.autocomplete='off';input.dir='rtl';
+  input.setAttribute('lang','ar');input.pattern='[ء-ي\\s]{5,80}';
+  const del=document.createElement('button');del.className='x';del.type='button';del.title='حذف';del.textContent='×';
+  del.onclick=()=>{if(box.children.length>1){d.remove();renum();}};
+  d.append(n,input,del);box.appendChild(d);renum();
 }
-function renum(){
-  [...$('members').children].forEach((m,i)=>m.querySelector('.n').textContent=i+1);
-  $('addMember').classList.toggle('hide',$('members').children.length>=(S?S.maxMembers:4));
-}
-$('addMember').onclick=addMember;
-addMember();
+function renum(){[...$('members').children].forEach((m,i)=>m.querySelector('.n').textContent=i+1);$('addMember').classList.toggle('hide',$('members').children.length>=(S?S.maxMembers:4));}
+$('addMember').onclick=addMember;addMember();
 
-/* ---------- قائمة العناوين القابلة للبحث ---------- */
-const ti=$('topicInput'), tl=$('topicList');
-function norm(s){return s.replace(/[\u064B-\u065F\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase()}
+const ti=$('topicInput'),tl=$('topicList');
+function norm(s){return String(s||'').normalize('NFKC').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();}
 function renderTopics(){
-  if(!S) return;
-  const q=norm(ti.value.trim());
-  const items=S.availableTopics.filter(t=>!q||norm(t).includes(q));
-  tl.innerHTML='';
-  if(!items.length){const d=document.createElement('div');d.className='empty';d.textContent='لا توجد عناوين مطابقة';tl.appendChild(d);return}
-  items.slice(0,80).forEach(t=>{
-    const d=document.createElement('div'); d.textContent=t;
-    d.onmousedown=e=>{e.preventDefault();chosenTopic=t;ti.value=t;tl.classList.remove('open')};
+  if(!S)return;
+  const q=norm(ti.value),topics=S.topics||[];
+  const items=topics.filter(x=>!q||norm(x.title).includes(q));
+  tl.replaceChildren();
+  if(!items.length){const d=document.createElement('div');d.className='empty';d.textContent='لا توجد عناوين مطابقة';tl.appendChild(d);return;}
+  items.slice(0,150).forEach(item=>{
+    const d=document.createElement('div');d.textContent=item.title;
+    if(item.reserved){d.className='reserved';d.setAttribute('aria-disabled','true');d.title='Reserved';}
+    else d.onmousedown=e=>{e.preventDefault();chosenTopic=item.title;ti.value=item.title;tl.classList.remove('open');};
     tl.appendChild(d);
   });
 }
 ti.onfocus=()=>{renderTopics();tl.classList.add('open')};
 ti.oninput=()=>{chosenTopic='';renderTopics();tl.classList.add('open')};
-ti.onblur=()=>{tl.classList.remove('open'); if(!chosenTopic) ti.value=''};
+ti.onblur=()=>{setTimeout(()=>tl.classList.remove('open'),120);if(!chosenTopic)ti.value='';};
 
-/* ---------- التسجيل ---------- */
-function collect(){
-  const names=[...$('members').querySelectorAll('input')].map(i=>i.value.replace(/\s+/g,' ').trim()).filter(Boolean);
-  return {group:$('group').value,names,topic:chosenTopic};
-}
+function collect(){const names=[...$('members').querySelectorAll('input')].map(i=>i.value.replace(/\s+/g,' ').trim()).filter(Boolean);return{group:$('group').value,names,topic:chosenTopic};}
+function isArabicTriple(n){return /^[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC]+(?:\s+[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC]+){2}$/.test(n);}
 function validate(d){
-  if(!d.group) return 'اختر اسم المجموعة.';
-  if(!d.names.length) return 'اكتب اسم طالب واحد على الأقل.';
-  for(const n of d.names) if(n.split(' ').length<2) return 'اكتب الاسم الثنائي على الأقل: '+n;
-  if(new Set(d.names.map(norm)).size!==d.names.length) return 'يوجد اسم مكرر.';
-  if(!d.topic) return 'اختر عنوان التقرير من القائمة.';
-  return '';
+  if(!d.group)return'اختر اسم المجموعة.';
+  if(!d.names.length)return'اكتب اسم طالب واحد على الأقل.';
+  for(const n of d.names)if(!isArabicTriple(n))return'يجب كتابة الاسم الثلاثي باللغة العربية فقط: '+n;
+  if(new Set(d.names.map(norm)).size!==d.names.length)return'يوجد اسم مكرر داخل المجموعة.';
+  if(!d.topic)return'اختر عنوان التقرير من القائمة.';
+  return'';
 }
 $('submitReg').onclick=()=>{
-  const d=collect(), err=validate(d); if(err) return toast(err,'err');
-  const s=$('sum'); s.textContent='';
-  [['المجموعة',d.group],['الطلاب',d.names.join('، ')],['العنوان',d.topic]].forEach(([k,v])=>{
-    const p=document.createElement('div'); const b=document.createElement('b'); b.textContent=k+': '; p.appendChild(b); p.appendChild(document.createTextNode(v)); s.appendChild(p);
-  });
+  const d=collect(),err=validate(d);if(err)return toast(err,'err');
+  const s=$('sum');s.replaceChildren();
+  [['المجموعة',d.group],['الطلاب',d.names.join('، ')],['العنوان',d.topic]].forEach(([k,v])=>{const p=document.createElement('div'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v));s.appendChild(p);});
   $('ov').classList.add('open');
 };
 $('no').onclick=()=>$('ov').classList.remove('open');
 $('yes').onclick=async()=>{
-  const d=collect(); const b=$('yes'); b.disabled=true; busy=true; b.innerHTML='جارٍ الحجز<span class="spin"></span>';
+  const d=collect(),b=$('yes');b.disabled=true;busy=true;b.textContent='جارٍ الحجز...';
   try{
-    const r=await api({action:'register',...d});
-    $('ov').classList.remove('open');
-    if(r.ok){
-      $('dGroup').textContent=r.group; $('dTopic').textContent=r.topic; $('dCode').textContent=r.code;
-      $('regForm').classList.add('hide'); $('regDone').classList.remove('hide');
-      try{localStorage.setItem('rp_group',r.group);localStorage.setItem('rp_code',r.code)}catch(e){}
-      toast('تم حجز العنوان والمجموعة لكم ✔');
-    } else toast(r.error||'فشل التسجيل','err');
-  }catch(e){ $('ov').classList.remove('open'); toast('تعذر إتمام الطلب، تحقق من الاتصال ثم تأكد قبل إعادة المحاولة.','err'); }
-  b.disabled=false; b.textContent='نعم، أؤكد'; busy=false; refresh();
+    const r=await api({action:'register',...d});$('ov').classList.remove('open');
+    if(r.ok){$('dGroup').textContent=r.group;$('dTopic').textContent=r.topic;$('dCode').textContent=r.code;$('regForm').classList.add('hide');$('regDone').classList.remove('hide');try{localStorage.setItem('rp_group',r.group);localStorage.setItem('rp_code',r.code)}catch(e){}toast('تم حجز العنوان والمجموعة بنجاح ✔');}
+    else toast(r.error||'فشل التسجيل','err');
+  }catch(e){$('ov').classList.remove('open');toast('تعذر إتمام الطلب. تحقق من الاتصال وحالة التسجيل قبل إعادة المحاولة.','err');}
+  b.disabled=false;b.textContent='نعم، أؤكد';busy=false;refresh();
 };
-$('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('dCode').textContent);toast('تم نسخ الرمز')};
-$('goUpload').onclick=async()=>{
-  await refresh(); showTab('up');
-  try{ $('upGroup').value=localStorage.getItem('rp_group')||''; $('upCode').value=localStorage.getItem('rp_code')||''; }catch(e){}
-};
+$('copyCode').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText($('dCode').textContent).then(()=>toast('تم نسخ الرمز')).catch(()=>toast('تعذر النسخ','err'));};
+$('goUpload').onclick=async()=>{await refresh();showTab('up');try{$('upGroup').value=localStorage.getItem('rp_group')||'';$('upCode').value=localStorage.getItem('rp_code')||'';}catch(e){}};
 
-/* ---------- الرفع ---------- */
-const drop=$('drop'), fi=$('file');
-drop.onclick=()=>fi.click();
-fi.onchange=()=>setFile(fi.files[0]);
+const drop=$('drop'),fi=$('file');
+drop.onclick=()=>fi.click();fi.onchange=()=>setFile(fi.files[0]);
 ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('dz')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('dz')}));
 drop.addEventListener('drop',ev=>setFile(ev.dataTransfer.files[0]));
 function setFile(f){
-  if(!f) return;
-  const ext=f.name.split('.').pop().toLowerCase();
-  if(!['pdf','doc','docx'].includes(ext)){file=null;$('fname').textContent='لم يتم اختيار ملف';return toast('الصيغ المسموحة: PDF / DOC / DOCX','err')}
-  if(f.size>(S?S.maxFileMB:10)*1024*1024){file=null;return toast('حجم الملف أكبر من المسموح','err')}
-  file=f; $('fname').textContent=f.name+' — '+Math.round(f.size/1024)+' KB';
+  if(!f)return;
+  if(!/\.pdf$/i.test(f.name)||f.type!=='application/pdf'){file=null;fi.value='';$('fname').textContent='لم يتم اختيار ملف';return toast('يُسمح بملفات PDF فقط.','err');}
+  if(f.size>(S?S.maxFileMB:10)*1024*1024){file=null;fi.value='';return toast('حجم الملف أكبر من المسموح.','err');}
+  file=f;$('fname').textContent=f.name+' — '+Math.round(f.size/1024)+' KB';
 }
 $('submitUp').onclick=async()=>{
-  const g=$('upGroup').value, code=$('upCode').value.trim();
-  if(!g) return toast('اختر المجموعة','err');
-  if(!/^\d{6}$/.test(code)) return toast('رمز التسليم مكوَّن من 6 أرقام','err');
-  if(!file) return toast('اختر ملف التقرير','err');
-  const b=$('submitUp'); b.disabled=true; busy=true; b.innerHTML='جارٍ الرفع<span class="spin"></span>';
+  const g=$('upGroup').value,code=$('upCode').value.trim();
+  if(!g)return toast('اختر المجموعة','err');
+  if(!/^\d{8}$/.test(code))return toast('رمز التسليم مكوّن من 8 أرقام','err');
+  if(!file)return toast('اختر ملف PDF','err');
+  const b=$('submitUp');b.disabled=true;busy=true;b.textContent='جارٍ الرفع...';
   try{
-    const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file)});
+    const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file);});
     const r=await api({action:'upload',group:g,code,filename:file.name,data});
-    if(r.ok){toast('تم استلام التقرير بنجاح ✔');file=null;fi.value='';$('fname').textContent='لم يتم اختيار ملف'}
+    if(r.ok){toast('تم استلام ملف PDF بنجاح ✔');file=null;fi.value='';$('fname').textContent='لم يتم اختيار ملف';}
     else toast(r.error||'فشل الرفع','err');
-  }catch(e){toast('تعذر الرفع، حاول مرة أخرى.','err')}
-  b.disabled=false; b.textContent='رفع التقرير'; busy=false; refresh();
+  }catch(e){toast('تعذر الرفع، حاول مرة أخرى.','err');}
+  b.disabled=false;b.textContent='رفع التقرير';busy=false;refresh();
 };
-
+initTheme();
 refresh();
 </script>
 </body>
